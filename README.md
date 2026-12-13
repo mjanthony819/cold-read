@@ -40,18 +40,18 @@ The net is well calibrated: turns it predicted at 34% confidence came true 34% o
 
 Per driver type in the test split: commuter 56.6%, left-habit 44.3%, right-habit 44.7%, target-chasing 27.3%, random 26.8%. The random driver sits at chance, which is the honest sanity check: the model learns habits, not magic.
 
-Adaptation (`eval-sim.json`). Both drivers below were held out of training entirely. 60 seeded runs per condition, chasers on.
+Adaptation (`eval-sim.json`). Both drivers below were held out of training entirely. 60 seeded runs per condition, one pursuit car, same seeds for every condition.
 
 | Driver | Chaser policy | Runs captured | Prediction accuracy, first 10 junctions | after 10 junctions |
 | --- | --- | --- | --- | --- |
 | Habit by junction type | greedy (drives at you) | 100% | - | - |
-| Habit by junction type | net only | 98% | 40% | 42% |
-| Habit by junction type | net + online adapter | 92% | 39% | 47% |
-| Habit + runs when chased | greedy | 80% | - | - |
-| Habit + runs when chased | net only | 83% | 28% | 29% |
-| Habit + runs when chased | net + online adapter | 83% | 24% | 29% |
+| Habit by junction type | net only | 95% | 40% | 42% |
+| Habit by junction type | net + online adapter | 95% | 41% | 48% |
+| Habit, and runs when chased | greedy | 95% | - | - |
+| Habit, and runs when chased | net only | 82% | 25% | 30% |
+| Habit, and runs when chased | net + online adapter | 97% | 24% | 25% |
 
-Two things worth reading off that table. The adapter is what carries the late-run accuracy: the frozen net sits at 42% after ten junctions while the adapted predictor reaches 47%, because the counts are learning the person actually driving. And a driver who deliberately runs costs the model most of its accuracy, down to about 25%. Evasion is an anti-prediction strategy, and the game is built around that.
+Read the accuracy columns, not the capture column. With one pursuit car and a driver who flees, capture rate is noisy: the adapted predictor caught more runs of the fleeing driver while predicting that driver less accurately, because catching comes from where the car is sent as much as from being right. The clean signal is the accuracy column, and it says two things. The adapter is what carries the late run: the frozen net sits at 42% after ten junctions while the adapted predictor reaches 48%, because the counts are learning the person actually driving. And a driver who deliberately runs costs the model most of its accuracy, down to about 25%. Evasion is an anti-prediction strategy, and the game is built around that.
 
 ### What the model does not do
 
