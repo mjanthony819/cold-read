@@ -6,7 +6,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { Run, Bot } from '../src/sim.js';
+import { Run, Bot } from './sim.js';
 
 const RUNS = Number(process.argv[2] || 400);
 const OUT = process.argv[3] || path.join(process.cwd(), 'data', 'samples.jsonl');
