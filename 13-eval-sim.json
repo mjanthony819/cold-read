@@ -1,0 +1,74 @@
+{
+  "personas": [
+    "hybrid",
+    "hybrid-flee"
+  ],
+  "episodes_per_condition": 60,
+  "note": "Driver is a scripted bot with a junction-type habit that never appears in training. greedy = chasers drive at where you are; frozen = chasers use the trained net only; adaptive = net plus the online adapter that learns the driver during the run.",
+  "results": {
+    "hybrid": {
+      "greedy": {
+        "episodes": 60,
+        "capture_rate": 1,
+        "mean_seconds_to_capture": 16.87499999999995,
+        "mean_deliveries": 0,
+        "mean_junctions": 18.666666666666668,
+        "prediction_accuracy": 0,
+        "accuracy_first_10_junctions": 0,
+        "accuracy_after_10_junctions": 0
+      },
+      "frozen": {
+        "episodes": 60,
+        "capture_rate": 0.9833333333333333,
+        "mean_seconds_to_capture": 16.53322033898295,
+        "mean_deliveries": 0,
+        "mean_junctions": 19.216666666666665,
+        "prediction_accuracy": 0.392153914069911,
+        "accuracy_first_10_junctions": 0.4007352941176471,
+        "accuracy_after_10_junctions": 0.42036124794745483
+      },
+      "adaptive": {
+        "episodes": 60,
+        "capture_rate": 0.9166666666666666,
+        "mean_seconds_to_capture": 17.783999999999963,
+        "mean_deliveries": 0.016666666666666666,
+        "mean_junctions": 25.383333333333333,
+        "prediction_accuracy": 0.4008341869475649,
+        "accuracy_first_10_junctions": 0.39365671641791045,
+        "accuracy_after_10_junctions": 0.47112462006079026
+      }
+    },
+    "hybrid-flee": {
+      "greedy": {
+        "episodes": 60,
+        "capture_rate": 0.8,
+        "mean_seconds_to_capture": 22.06833333333354,
+        "mean_deliveries": 0.03333333333333333,
+        "mean_junctions": 36.516666666666666,
+        "prediction_accuracy": 0,
+        "accuracy_first_10_junctions": 0,
+        "accuracy_after_10_junctions": 0
+      },
+      "frozen": {
+        "episodes": 60,
+        "capture_rate": 0.8333333333333334,
+        "mean_seconds_to_capture": 22.479200000000077,
+        "mean_deliveries": 0,
+        "mean_junctions": 34.5,
+        "prediction_accuracy": 0.27802823139445,
+        "accuracy_first_10_junctions": 0.275,
+        "accuracy_after_10_junctions": 0.28741721854304636
+      },
+      "adaptive": {
+        "episodes": 60,
+        "capture_rate": 0.8333333333333334,
+        "mean_seconds_to_capture": 25.110400000000453,
+        "mean_deliveries": 0,
+        "mean_junctions": 36.71666666666667,
+        "prediction_accuracy": 0.24673954262266612,
+        "accuracy_first_10_junctions": 0.24029574861367836,
+        "accuracy_after_10_junctions": 0.28760529482551145
+      }
+    }
+  }
+}

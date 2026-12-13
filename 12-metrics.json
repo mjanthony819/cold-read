@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "trained_on": "samples.jsonl",
+    "samples_train": 141929,
+    "samples_test": 29784,
+    "runs_train": 5600,
+    "runs_test": 1200,
+    "epochs": 70,
+    "hidden": [
+      48,
+      48
+    ],
+    "features": 22,
+    "val_accuracy": 0.42291217001494275,
+    "test_accuracy": 0.4241539081385979,
+    "baselines": {
+      "uniform_masked": 0.27385229205837586,
+      "global_frequency": 0.377484555466022,
+      "markov_prev_turn": 0.3982003760408273,
+      "junction_type_frequency": 0.377484555466022
+    },
+    "note": "Trained and tested on scripted drivers with fixed habits. The test split holds out whole runs, not samples. This measures how well the net learns driver habits; it is not a claim about human players."
+  },
+  "calibration": [
+    {
+      "bin": "0.0-0.4",
+      "count": 14640,
+      "mean_confidence": 0.3396141167288235,
+      "accuracy": 0.339275956284153
+    },
+    {
+      "bin": "0.4-0.6",
+      "count": 12903,
+      "mean_confidence": 0.47267740970270455,
+      "accuracy": 0.47058823529411764
+    },
+    {
+      "bin": "0.6-0.8",
+      "count": 1870,
+      "mean_confidence": 0.6601320957167198,
+      "accuracy": 0.6877005347593583
+    },
+    {
+      "bin": "0.8-1.0",
+      "count": 371,
+      "mean_confidence": 0.8507528469908717,
+      "accuracy": 0.8301886792452831
+    }
+  ],
+  "confusion": {
+    "rows_true_left_straight_right_uturn": [
+      [
+        2954,
+        2593,
+        2059,
+        118
+      ],
+      [
+        1770,
+        5528,
+        2356,
+        116
+      ],
+      [
+        1638,
+        3157,
+        4024,
+        95
+      ],
+      [
+        836,
+        1351,
+        1062,
+        127
+      ]
+    ]
+  },
+  "per_persona_test": {
+    "commuter": {
+      "samples": 7343,
+      "accuracy": 0.5657088383494484
+    },
+    "courier": {
+      "samples": 4259,
+      "accuracy": 0.2725992016905377
+    },
+    "lefty": {
+      "samples": 5807,
+      "accuracy": 0.4429137248148786
+    },
+    "righty": {
+      "samples": 7998,
+      "accuracy": 0.4467366841710428
+    },
+    "wanderer": {
+      "samples": 4377,
+      "accuracy": 0.26799177518848527
+    }
+  },
+  "turn_distribution_test": [
+    7724,
+    9770,
+    8914,
+    3376
+  ]
+}

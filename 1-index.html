@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cold Read - the city learns how you drive</title>
+<meta name="description" content="A browser game about a night courier whose pursuers run a small neural network that predicts which way you will turn next." />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<canvas id="stage" aria-label="Game view"></canvas>
+
+<div id="hud" class="hud" hidden>
+  <div class="hud-top">
+    <div class="stat">
+      <span class="label">SCORE</span>
+      <span class="value" id="score">0</span>
+    </div>
+    <div class="stat">
+      <span class="label">DROPS</span>
+      <span class="value" id="drops">0</span>
+    </div>
+    <div class="stat">
+      <span class="label">TIME</span>
+      <span class="value" id="clock">0.0</span>
+    </div>
+    <div class="stat wide">
+      <span class="label">PURSUIT</span>
+      <span class="value" id="pursuit">SCANNING</span>
+    </div>
+  </div>
+
+  <div class="read-panel" id="readPanel">
+    <div class="read-head">
+      <span class="label">NEXT TURN, PREDICTED</span>
+      <span class="read-conf" id="readConf">--</span>
+    </div>
+    <div class="read-turn" id="readTurn">NO READ YET</div>
+    <div class="bars" id="bars">
+      <div class="bar"><i data-t="0"></i><b>L</b></div>
+      <div class="bar"><i data-t="1"></i><b>S</b></div>
+      <div class="bar"><i data-t="2"></i><b>R</b></div>
+      <div class="bar"><i data-t="3"></i><b>U</b></div>
+    </div>
+    <div class="read-foot">
+      <span id="readAcc">accuracy --</span>
+      <span id="readPattern">pattern --</span>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<section id="start" class="screen">
+  <div class="wrap">
+    <p class="kicker">NIGHT COURIER · INVENTED CITY</p>
+    <h1>COLD READ</h1>
+    <p class="lede">The city's pursuit AI runs a small neural network trained to predict which way you will turn at the next junction. It is not chasing where you are. It is waiting where you will be.</p>
+    <ul class="rules">
+      <li><b>Drive</b> W A S D or the arrow keys. Brake into corners.</li>
+      <li><b>Deliver</b> pick up the amber ring, then the amber block.</li>
+      <li><b>Break your pattern.</b> The red line is the turn it expects. Random driving drops its confidence.</li>
+    </ul>
+    <div class="actions">
+      <button id="play" class="primary">Start a run</button>
+      <button id="watch" class="ghost">Watch a demo run</button>
+    </div>
+    <p class="fine" id="modelLine">loading model...</p>
+  </div>
+</section>
+
+<section id="over" class="screen" hidden>
+  <div class="wrap">
+    <p class="kicker">RUN ENDED</p>
+    <h2>WHAT IT LEARNED ABOUT YOU</h2>
+    <div class="report" id="report"></div>
+    <div class="actions">
+      <button id="again" class="primary">Run again</button>
+    </div>
+    <p class="fine">Model: 22-feature MLP (48-48), trained offline on scripted driver traces, plus an online adapter that personalises during the run. Full numbers in the repo.</p>
+  </div>
+</section>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
