@@ -6,9 +6,9 @@ import { CFG, nodeX, nodeY, DIRS, TURN, nearestNode, normAngle } from './sim.js'
 export const PAL = {
   bg: '#0b0d0f',
   block: '#141a1d',
-  blockEdge: '#1d262b',
-  road: '#191f23',
-  line: '#2b343a',
+  blockEdge: '#26333a',
+  road: '#1f272c',
+  line: '#3b464e',
   amber: '#ffb020',
   amberDim: '#7a5310',
   red: '#ff3b30',
@@ -203,21 +203,27 @@ function drawPlayer(view, run, t) {
   ctx.rotate(p.heading);
 
   // headlight wash
-  const grad = ctx.createRadialGradient(30, 0, 4, 30, 0, 120);
-  grad.addColorStop(0, 'rgba(255, 176, 32, 0.20)');
+  const grad = ctx.createRadialGradient(46, 0, 6, 46, 0, 96);
+  grad.addColorStop(0, 'rgba(255, 176, 32, 0.13)');
   grad.addColorStop(1, 'rgba(255, 176, 32, 0)');
   ctx.fillStyle = grad;
   ctx.beginPath();
-  ctx.moveTo(6, 0);
-  ctx.arc(0, 0, 120, -0.5, 0.5);
+  ctx.moveTo(12, 0);
+  ctx.arc(0, 0, 96, -0.34, 0.34);
   ctx.closePath();
   ctx.fill();
 
+  ctx.shadowColor = 'rgba(255, 176, 32, 0.55)';
+  ctx.shadowBlur = 12;
   ctx.fillStyle = PAL.amber;
-  carPath(ctx, 26, 14);
+  carPath(ctx, 30, 17);
   ctx.fill();
-  ctx.fillStyle = 'rgba(11, 13, 15, 0.75)';
-  ctx.fillRect(-2, -4, 7, 8);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#0b0d0f';
+  ctx.fillRect(-1, -5, 8, 10);
+  ctx.fillStyle = 'rgba(255, 176, 32, 0.85)';
+  ctx.fillRect(10, -4, 3, 3);
+  ctx.fillRect(10, 1, 3, 3);
   ctx.restore();
 
   // speed streaks
