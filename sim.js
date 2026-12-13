@@ -332,6 +332,8 @@ const PERSONA_WEIGHTS = {
   // junction type, so the frozen net has never seen this pattern.
   hybrid: [0.25, 0.25, 0.25, 0.25],
   'hybrid-flee': [0.25, 0.25, 0.25, 0.25],
+  // used by the demo autopilot: chase the parcels, but run when pressed
+  demo: [0.2, 0.45, 0.25, 0.1],
 };
 
 export class Bot {
@@ -348,17 +350,22 @@ export class Bot {
   pickTurn(node, inDir) {
     const mask = maskFor(this.run.city, node, inDir);
     const w = (PERSONA_WEIGHTS[this.persona] || PERSONA_WEIGHTS.wanderer).slice();
-    if (this.persona === 'courier' && this.run.order) {
+    if ((this.persona === 'courier' || this.persona === 'demo') && this.run.order) {
+      // route properly: weight each exit by how far the road network says the
+      // target still is from there, not by straight-line distance
       const target = this.run.targetNode();
+      const hops = [0, 0, 0, 0];
+      let best = Infinity;
       for (let t = 0; t < 4; t++) {
         const d = (inDir + TURN_OFFSET[t] + 4) % 4;
         const ni = clamp(node.i + DIRS[d][0], 0, this.run.city.n - 1);
         const nj = clamp(node.j + DIRS[d][1], 0, this.run.city.n - 1);
-        const dist = nodeDist({ i: ni, j: nj }, target);
-        w[t] = dist < 80 ? 6 : dist < 170 ? 2 : 0.4;
+        hops[t] = bfsPath(this.run.city, { i: ni, j: nj }, target).length + 1;
+        if (hops[t] < best) best = hops[t];
       }
+      for (let t = 0; t < 4; t++) w[t] = hops[t] === best ? 1 : 0.05;
     }
-    if (this.persona.startsWith('hybrid') && this.run.chasers.length) {
+    if ((this.persona.startsWith('hybrid') || this.persona === 'demo') && this.run.chasers.length) {
       let near = null;
       let nd = Infinity;
       for (const c of this.run.chasers) {
@@ -366,12 +373,14 @@ export class Bot {
         if (d < nd) { nd = d; near = c; }
       }
       if (near && nd < 320) {
+        // multiply the habit weights by how much room each exit buys, so a
+        // driver who is being pressed leans away without forgetting the route
         for (let t = 0; t < 4; t++) {
           const d = (inDir + TURN_OFFSET[t] + 4) % 4;
           const ni = clamp(node.i + DIRS[d][0], 0, this.run.city.n - 1);
           const nj = clamp(node.j + DIRS[d][1], 0, this.run.city.n - 1);
           const gain = Math.hypot(nodeX(ni) - near.v.x, nodeY(nj) - near.v.y);
-          w[t] = Math.max(0.05, gain / 200);
+          w[t] *= Math.max(0.3, gain / 400);
         }
       }
     }
@@ -484,7 +493,7 @@ export class Run {
       const i = Math.floor(this.rng() * city.n);
       const j = Math.floor(this.rng() * city.n);
       const d = Math.hypot(nodeX(i) - this.player.x, nodeY(j) - this.player.y);
-      if (d > 330 && d < 900) node = { i, j };
+      if (d > 520 && d < 1150) node = { i, j };
     }
     if (!node) node = { i: 0, j: 0 };
     const cap = CFG.maxFwd * Math.min(0.95, 0.68 + 0.03 * this.deliveries);
@@ -576,7 +585,7 @@ export class Run {
       const pn = { x: this.player.x, y: this.player.y };
       const tx = this.order.stage === 'pickup' ? this.order.pickup : this.order.drop;
       const d = Math.hypot(nodeX(tx.i) - pn.x, nodeY(tx.j) - pn.y);
-      if (d < 34) {
+      if (d < 44) {
         if (this.order.stage === 'pickup') {
           this.order.stage = 'drop';
           this.events.push({ type: 'pickup' });
