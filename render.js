@@ -5,10 +5,10 @@ import { CFG, nodeX, nodeY, DIRS, TURN, nearestNode, normAngle } from './sim.js'
 
 export const PAL = {
   bg: '#0b0d0f',
-  block: '#141a1d',
-  blockEdge: '#26333a',
-  road: '#1f272c',
-  line: '#3b464e',
+  block: '#0e1215',
+  blockEdge: '#1c252a',
+  road: '#2b353b',
+  line: '#4e5b64',
   amber: '#ffb020',
   amberDim: '#7a5310',
   red: '#ff3b30',
@@ -47,6 +47,12 @@ export function drawFrame(view, run, opts = {}) {
     x: p.x + Math.cos(p.heading) * 40,
     y: p.y + Math.sin(p.heading) * 40,
   };
+  // keep the viewport inside the city
+  const size = run.city.size;
+  const halfW = view.w / (2 * view.zoom);
+  const halfH = (view.h / 2 + 60) / view.zoom;
+  cam.x = size > halfW * 2 ? Math.min(Math.max(cam.x, halfW), size - halfW) : size / 2;
+  cam.y = size > halfH * 2 ? Math.min(Math.max(cam.y, halfH), size - halfH) : size / 2;
   const t = opts.time || 0;
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -81,6 +87,9 @@ function drawCity(view, city) {
       const h = CFG.spacing - CFG.roadHalf * 2;
       ctx.fillStyle = PAL.block;
       ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = '#161d21';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, w, h);
     }
   }
 
@@ -202,41 +211,54 @@ function drawPlayer(view, run, t) {
   ctx.translate(p.x, p.y);
   ctx.rotate(p.heading);
 
-  // headlight wash
-  const grad = ctx.createRadialGradient(46, 0, 6, 46, 0, 96);
-  grad.addColorStop(0, 'rgba(255, 176, 32, 0.13)');
+  // headlight wash: a narrow throw ahead of the car, not over it
+  const grad = ctx.createLinearGradient(20, 0, 132, 0);
+  grad.addColorStop(0, 'rgba(255, 176, 32, 0.16)');
   grad.addColorStop(1, 'rgba(255, 176, 32, 0)');
   ctx.fillStyle = grad;
   ctx.beginPath();
-  ctx.moveTo(12, 0);
-  ctx.arc(0, 0, 96, -0.34, 0.34);
+  ctx.moveTo(20, -7);
+  ctx.lineTo(132, -46);
+  ctx.lineTo(132, 46);
+  ctx.lineTo(20, 7);
   ctx.closePath();
   ctx.fill();
 
-  ctx.shadowColor = 'rgba(255, 176, 32, 0.55)';
-  ctx.shadowBlur = 12;
+  // body
+  ctx.shadowColor = 'rgba(255, 176, 32, 0.45)';
+  ctx.shadowBlur = 10;
   ctx.fillStyle = PAL.amber;
-  carPath(ctx, 30, 17);
+  carPath(ctx, 34, 18);
   ctx.fill();
   ctx.shadowBlur = 0;
-  ctx.fillStyle = '#0b0d0f';
-  ctx.fillRect(-1, -5, 8, 10);
-  ctx.fillStyle = 'rgba(255, 176, 32, 0.85)';
-  ctx.fillRect(10, -4, 3, 3);
-  ctx.fillRect(10, 1, 3, 3);
+
+  // windscreen and roof line
+  ctx.fillStyle = 'rgba(11, 13, 15, 0.82)';
+  ctx.fillRect(2, -6, 9, 12);
+  ctx.fillRect(-11, -5, 6, 10);
+
+  // headlights
+  ctx.fillStyle = '#fff3d0';
+  ctx.fillRect(14, -6, 3, 4);
+  ctx.fillRect(14, 2, 3, 4);
+
+  // tail lights
+  ctx.fillStyle = 'rgba(255, 59, 48, 0.9)';
+  ctx.fillRect(-17, -6, 2, 4);
+  ctx.fillRect(-17, 2, 2, 4);
   ctx.restore();
 
   // speed streaks
   if (Math.abs(p.speed) > 200) {
     ctx.save();
-    ctx.strokeStyle = 'rgba(255, 176, 32, 0.25)';
+    ctx.strokeStyle = 'rgba(255, 176, 32, 0.22)';
     ctx.lineWidth = 1;
     for (let k = 0; k < 3; k++) {
       const off = (t * 260 + k * 34) % 90;
       const a = p.heading + Math.PI;
       ctx.beginPath();
-      ctx.moveTo(p.x + Math.cos(a) * (18 + off), p.y + Math.sin(a) * (18 + off));
-      ctx.lineTo(p.x + Math.cos(a) * (40 + off), p.y + Math.sin(a) * (40 + off));
+      ctx.moveTo(p.x + Math.cos(a) * (22 + off), p.y + Math.sin(a) * (22 + off));
+      ctx.lineTo(p.x + Math.cos(a) * (46 + off), p.y + Math.sin(a) * (46 + off));
       ctx.stroke();
     }
     ctx.restore();
