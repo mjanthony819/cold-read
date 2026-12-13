@@ -23,6 +23,8 @@ let clock = 0;
 
 const params = new URLSearchParams(location.search);
 const demoMode = params.get('demo') === '1';
+const recordMode = params.get('record') === '1';
+const STEP = 1 / 30;
 const fixedSeed = params.get('seed') ? Number(params.get('seed')) : null;
 
 resizeView(view);
@@ -45,7 +47,7 @@ function startRun(demo) {
   const seed = fixedSeed !== null ? fixedSeed : Math.floor(Math.random() * 1e6);
   predictor = net ? new AdaptivePredictor(net) : null;
   run = new Run({ seed, predictor, usePrediction: !!predictor, chasers: 1 });
-  autopilot = demo ? new Bot(run, 'courier', seed * 3 + 11) : null;
+  autopilot = demo ? new Bot(run, 'demo', seed * 3 + 11) : null;
   running = true;
   clock = 0;
   $('start').hidden = true;
@@ -54,6 +56,25 @@ function startRun(demo) {
   $('readPanel').style.opacity = predictor ? '1' : '0.4';
   last = performance.now();
   cancelAnimationFrame(raf);
+  if (recordMode) {
+    // Frame-exact capture: the page never advances on wall-clock time, so a
+    // recorder can step and screenshot without drift.
+    window.__step = (n) => {
+      const count = n || 1;
+      for (let i = 0; i < count; i++) {
+        if (run.over) break;
+        run.step(STEP, autopilot ? autopilot.update(STEP) : readInput());
+        const evs = run.drainEvents();
+        for (const ev of evs) onEvent(ev);
+        clock += STEP;
+      }
+      drawFrame(view, run, { time: clock });
+      updateHud();
+      return run.over ? 'over' : 'ok';
+    };
+    window.__summary = () => run.summary();
+    return;
+  }
   raf = requestAnimationFrame(frame);
 }
 
