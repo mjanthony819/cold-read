@@ -7,15 +7,15 @@
 //   2. Do model-driven chasers actually catch more runs than greedy chasers?
 
 import fs from 'node:fs';
-import { Run, Bot } from '../src/sim.js';
-import { TurnNet, AdaptivePredictor } from '../src/model.js';
+import { Run, Bot } from './sim.js';
+import { TurnNet, AdaptivePredictor } from './model.js';
 
 const DT = 1 / 50;
 const MAX_T = 75;
 const EPISODES = 60;
-const PERSONA = 'hybrid-flee'; // held out of training
+const PERSONAS = ['hybrid', 'hybrid-flee']; // both held out of training
 
-const net = new TurnNet(JSON.parse(fs.readFileSync('model/turn-net.json', 'utf8')));
+const net = new TurnNet(JSON.parse(fs.readFileSync('turn-net.json', 'utf8')));
 
 function makePredictor(kind) {
   if (kind === 'greedy') return null;
@@ -23,7 +23,7 @@ function makePredictor(kind) {
   return new AdaptivePredictor(net);
 }
 
-function episode(seed, kind) {
+function episode(seed, kind, PERSONA) {
   const predictor = makePredictor(kind);
   const run = new Run({
     seed,
@@ -76,13 +76,15 @@ function episode(seed, kind) {
 function mean(a) { return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0; }
 
 const results = {};
-for (const kind of ['greedy', 'frozen', 'adaptive']) {
+for (const PERSONA of PERSONAS) {
+  results[PERSONA] = {};
+  for (const kind of ['greedy', 'frozen', 'adaptive']) {
   const eps = [];
-  for (let k = 0; k < EPISODES; k++) eps.push(episode(9000 + k, kind));
+  for (let k = 0; k < EPISODES; k++) eps.push(episode(9000 + k, kind, PERSONA));
   const captured = eps.filter((e) => e.captured);
   const earlyAll = eps.flatMap((e) => e.early);
   const lateAll = eps.flatMap((e) => e.late);
-  results[kind] = {
+  results[PERSONA][kind] = {
     episodes: eps.length,
     capture_rate: captured.length / eps.length,
     mean_seconds_to_capture: mean(captured.map((e) => e.seconds)),
@@ -92,10 +94,11 @@ for (const kind of ['greedy', 'frozen', 'adaptive']) {
     accuracy_first_10_junctions: mean(earlyAll),
     accuracy_after_10_junctions: mean(lateAll),
   };
+  }
 }
 
 const out = {
-  persona: PERSONA,
+  personas: PERSONAS,
   episodes_per_condition: EPISODES,
   note:
     'Driver is a scripted bot with a junction-type habit that never appears in training. ' +
@@ -104,5 +107,5 @@ const out = {
   results,
 };
 fs.mkdirSync('docs', { recursive: true });
-fs.writeFileSync('docs/eval-sim.json', JSON.stringify(out, null, 2));
+fs.writeFileSync('eval-sim.json', JSON.stringify(out, null, 2));
 console.log(JSON.stringify(out, null, 2));
